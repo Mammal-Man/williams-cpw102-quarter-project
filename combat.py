@@ -26,7 +26,7 @@ def generate_encounter(budget):
     encounter = []
     while budget > 0:
         enemy = random.choice(enemies)
-        if budget >= enemy['summon_cost']:
+        if enemy['summon_cost'] <= budget:
             encounter.append(enemy)
             budget -= enemy['summon_cost']
     return encounter
