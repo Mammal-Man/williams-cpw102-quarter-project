@@ -39,3 +39,16 @@ def generate_encounter(budget):
             encounter.append(enemy)
             budget -= enemy['summon_cost']
     return encounter
+
+def start_combat(budget):
+    encounter =generate_encounter(budget)
+    while encounter != []:
+        '''
+        player turn
+        If player chooses attack
+        damage = calculate_damage(player['strength'], player['item_bonus']
+        , player['crit_chance'], player['crit_multi'])
+        target = input("Choose a target to attack: ")
+        apply_damage(target, damage)
+        '''
+        break
