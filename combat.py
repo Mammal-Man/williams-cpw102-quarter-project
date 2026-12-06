@@ -10,7 +10,16 @@ def calculate_damage(strength, item_bonus=0, crit_chance = 10, crit_multi = 2):
 
 def apply_damage(target, damage):
     target['health'] -= damage
-    print(f"{target['name']} takes {damage} damage! Remaining health: {target['health']}")
+    if target['health'] <= 0:
+        enemies.remove(target)
+
+player = {
+    'health': 20,
+    'strength': 5,
+    'item_bonus': 2,
+    'crit_chance': 10,
+    'crit_multi': 2
+}
 
 enemies = [
     {'name': 'Slime', 'summon_cost': 1, 'health': 2, 'strength': 1},
