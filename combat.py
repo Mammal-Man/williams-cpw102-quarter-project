@@ -1,24 +1,15 @@
 import random
 
-def calculate_damage(strength, item_bonus=0, crit_chance = 10, crit_multi = 2):
-    dmg = random.randint(1, strength + item_bonus)
-    crit_roll = random.randrange(1, 100)
-    if crit_roll <= crit_chance:
-        dmg *= crit_multi
-    return dmg
-
-def apply_damage(target, damage):
-    target['health'] -= damage
-    if target['health'] <= 0:
-        generic_enemies.remove(target)
+# DICTIONARIES
 
 player = {
+    'actions': 2,
     'health': 20,
     'strength': 5,
-    'item_bonus': 2,
+    'weapon strength': 0,
     'crit_chance': 10,
     'crit_multi': 2,
-    'defense': 5
+    'defense_per_action': 5
 }
 
 generic_enemies = [
@@ -29,6 +20,22 @@ generic_enemies = [
     {'name': 'Orc', 'summon_cost': 5, 'health': 5, 'strength': 2},
     {'name': 'Troll', 'summon_cost': 6, 'health': 8, 'strength': 4},
 ]
+
+# GENERIC ACTIONS
+
+def player_turn():
+    total_defense = 0
+    print(f"Player turn\nchoose {player['actions']} actions:")
+    for i in range(player['actions']):
+        action = decide_action()
+        if action == 'defend':
+            total_defense += player['defense_per_action']
+        elif action == 'attack':
+            target = choose_target(encounter)
+            if target:
+                damage = calculate_damage(player['strength'], player['weapon strength'], player['crit_chance'], player['crit_multi'])
+                encounter = hurt_enemy(encounter, target, damage)
+
 
 def generate_encounter(budget):
     encounter = []
@@ -44,3 +51,42 @@ def generate_encounter(budget):
             encounter.append(new_enemy)
             budget -= new_enemy['summon_cost']
     return encounter
+
+def calculate_damage(strength, item_bonus=0, crit_chance = 10, crit_multi = 2):
+    dmg = random.randint(1, strength + item_bonus)
+    crit_roll = random.randrange(1, 100)
+    if crit_roll <= crit_chance:
+        dmg *= crit_multi
+    return dmg
+
+#  PLAYER ACTIONS
+
+def decide_action():
+     action = input("Attack or defend?")
+     while True:
+        if action not in ['attack', 'defend']:
+            print("Invalid action.")
+        else:
+            return action
+
+def choose_target(encounter):
+    target = input("Which enemy would you like to attack? ")
+    for enemy in encounter:
+        if target == enemy['name']:
+            return target
+    print("Invalid target.")
+    return None
+
+def hurt_enemy(encounter, target, damage):
+    for enemy in encounter:
+        if target == enemy['name']:
+            enemy['health'] -= damage
+            if enemy['health'] <= 0:
+                encounter.remove(enemy)
+    return encounter
+
+#  ENEMY ACTIONS
+
+def attack_player():
+    pass
+
