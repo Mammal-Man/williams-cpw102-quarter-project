@@ -45,7 +45,3 @@ def generate_encounter(budget):
             encounter.append(new_enemy)
             budget -= new_enemy['summon_cost']
     return encounter
-
-encounter = generate_encounter(6)
-for enemy in encounter:
-    print(f"{enemy['name']}")
