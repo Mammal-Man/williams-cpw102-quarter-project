@@ -5,7 +5,6 @@ def calculate_damage(strength, item_bonus=0, crit_chance = 10, crit_multi = 2):
     crit_roll = random.randrange(1, 100)
     if crit_roll <= crit_chance:
         dmg *= crit_multi
-        print("Critical hit!")
     return dmg
 
 def apply_damage(target, damage):
