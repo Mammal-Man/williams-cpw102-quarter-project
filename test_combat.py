@@ -20,18 +20,17 @@ def test_non_crit():
 
 def test_hurt():
     target = 'Goblin 1'
-    encounter = [{'name': 'Goblin 1', 'summon_cost': 2, 'health': 3, 'strength': 1}, 
-    {'name': 'Goblin 2 ', 'summon_cost': 2, 'health': 3, 'strength': 1}]
+    encounter = [{'name': 'Goblin 1', 'health': 3,}, 
+    {'name': 'Goblin 2 ','health': 3}]
     damage = 2
     damaged_encounter = combat.hurt_enemy(encounter, target, damage)
-    assert damaged_encounter == [{'name': 'Goblin 1', 'summon_cost': 2, 'health': 1, 'strength': 1},
-                                 {'name': 'Goblin 2 ', 'summon_cost': 2, 'health': 3, 'strength': 1}]
+    assert damaged_encounter == [{'name': 'Goblin 1', 'health': 1}, {'name': 'Goblin 2 ', 'health': 3,}]
 
 
 def test_kill():
     target = 'Goblin 1'
-    encounter = [{'name': 'Goblin 1', 'summon_cost': 2, 'health': 3, 'strength': 1}, 
-    {'name': 'Goblin 2 ', 'summon_cost': 2, 'health': 3, 'strength': 1}]
+    encounter = [{'name': 'Goblin 1', 'health': 3,}, 
+    {'name': 'Goblin 2 ', 'health': 3,}]
     damage = 3
     dead_encounter = combat.hurt_enemy(encounter, target, damage)
-    assert dead_encounter == [{'name': 'Goblin 2 ', 'summon_cost': 2, 'health': 3, 'strength': 1}]
+    assert dead_encounter == [{'name': 'Goblin 2 ', 'health': 3,}]

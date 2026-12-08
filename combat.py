@@ -13,12 +13,12 @@ player = {
 }
 
 generic_enemies = [
-    {'name': 'Slime', 'summon_cost': 1, 'health': 2, 'strength': 1, 'defense': 0, 'action': ""},
-    {'name': 'Goblin', 'summon_cost': 2, 'health': 3, 'strength': 1, 'defense': 1, 'action': ""},
-    {'name': 'Skeleton', 'summon_cost': 3, 'health': 4, 'strength': 2, 'defense': 2, 'action': ""},
-    {'name': 'Bandit', 'summon_cost': 4, 'health': 3, 'strength': 3, 'defense': 1, 'action': ""},
-    {'name': 'Orc', 'summon_cost': 5, 'health': 5, 'strength': 2, 'defense': 3, 'action': ""},
-    {'name': 'Troll', 'summon_cost': 6, 'health': 8, 'strength': 4, 'defense': 2, 'action': ""},
+    {'name': 'Slime', 'summon_cost': 1, 'health': 2, 'strength': 1,'action': ""},
+    {'name': 'Goblin', 'summon_cost': 2, 'health': 3, 'strength': 1, 'action': ""},
+    {'name': 'Skeleton', 'summon_cost': 3, 'health': 4, 'strength': 2, 'action': ""},
+    {'name': 'Bandit', 'summon_cost': 4, 'health': 3, 'strength': 3, 'action': ""},
+    {'name': 'Orc', 'summon_cost': 5, 'health': 5, 'strength': 2, 'action': ""},
+    {'name': 'Troll', 'summon_cost': 6, 'health': 8, 'strength': 4, 'action': ""},
 ]
 
 # GENERIC ACTIONS
@@ -80,13 +80,12 @@ def decide_action():
 
 def choose_target(encounter, action):
     target = input(f"Which enemy would you like to {action}? ")
-    while target.strip().lower() not in [enemy['name'].lower() for enemy in encounter]:
+    while target.strip().title() not in [enemy['name'].title() for enemy in encounter]:
         print("Invalid target.")
         target = input(f"Which enemy would you like to {action}? ")
-    for enemy in encounter:
-        if target == enemy['name']:
-            return target
-    return None
+    
+    if target.title() in [enemy['name'] for enemy in encounter]:
+        return target.title()
 
 def hurt_enemy(encounter, target, damage):
     for enemy in encounter:
@@ -100,14 +99,14 @@ def hurt_enemy(encounter, target, damage):
 #  ENEMY ACTIONS
 
 def choose_enemy_action():
-    action = random.choice(['attack', 'defend'])
+    action = random.choice(['attack', 'idle'])
     return action
 
 def enemy_turn(encounter, action, player_defense):
     for enemy in encounter:
         if action == 'attack':
             attack_player(enemy, player_defense)
-        elif action == 'defend':
+        elif action == 'idle':
             pass
 
 def attack_player(source, player_defense):
