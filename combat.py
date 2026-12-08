@@ -87,14 +87,16 @@ def decide_action():
 
 def choose_target(encounter, action):
     target = input(f"Which character would you like to {action}? ")
-    if target.strip().title() == 'Player' and action == 'inspect':
-        return target.strip().title()
-    while target.strip().title() not in [enemy['name'].title() for enemy in encounter]:
+    target = target.strip().title()
+    if (target.strip().lower() == 'player' or target.strip().lower() == 'self') and action == 'inspect':
+        return target
+    while target not in [enemy['name'] for enemy in encounter]:
         print("Invalid target.")
         target = input(f"Which enemy would you like to {action}? ")
+        target = target.strip().title()
     
-    if target.title() in [enemy['name'] for enemy in encounter]:
-        return target.title()
+    if target in [enemy['name'] for enemy in encounter]:
+        return target
 
 def hurt_enemy(encounter, target, damage):
     for enemy in encounter:
