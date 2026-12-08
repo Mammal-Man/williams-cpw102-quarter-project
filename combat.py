@@ -108,6 +108,9 @@ def hurt_enemy(encounter, target, damage):
                 encounter.remove(enemy)
     return encounter
 
+def level_up():
+    pass 
+
 #  ENEMY ACTIONS
 
 def choose_enemy_action():
@@ -122,7 +125,8 @@ def enemy_turn(encounter, action, player_defense):
             pass
 
 def attack_player(source, player_defense):
-    print(f"{source['name']} attacks for {source['strength']} damage!")
+    damage = calculate_damage(source['strength'])
+    print(f"{source['name']} attacks for {damage} damage!")
     if player_defense > 0:
         damage = source['strength'] - player_defense
         if damage < 0:
@@ -131,6 +135,7 @@ def attack_player(source, player_defense):
     print(f"Player has {player['health']} health remaining.")
 
 def main():
+    print("Welcome to Command Line RPG!\nThis is an infinite rpg combat simulator.\nYou will be ambushed by enemies and must survive as many encounters as possible.")
     budget = 2
     encounters_survived = 0
     while player['health'] > 0:
