@@ -67,7 +67,9 @@ def player_turn(encounter):
                 encounter = hurt_enemy(encounter, target, damage)
         elif action == 'inspect':
             target = choose_target(encounter, action)
-            if target:
+            if target == 'Player':
+                print(f"Player has {player['health']} health and can do 1 to {player['strength']} damage.")
+            elif target:
                 for enemy in encounter:
                     if target == enemy['name']:
                         print(f"{enemy['name']} has {enemy['health']} health and {enemy['strength']} strength.")
@@ -84,7 +86,9 @@ def decide_action():
     return action
 
 def choose_target(encounter, action):
-    target = input(f"Which enemy would you like to {action}? ")
+    target = input(f"Which character would you like to {action}? ")
+    if target.strip().title() == 'Player' and action == 'inspect':
+        return target.strip().title()
     while target.strip().title() not in [enemy['name'].title() for enemy in encounter]:
         print("Invalid target.")
         target = input(f"Which enemy would you like to {action}? ")
