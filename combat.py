@@ -68,7 +68,7 @@ def player_turn(encounter):
         elif action == 'inspect':
             target = choose_target(encounter, action)
             if target == 'Player':
-                print(f"Player has {player['health']} health and can do 1 to {player['strength']} damage.")
+                print(f"Player has {player['health']} health and can do 1-{player['strength']} damage.")
             elif target:
                 for enemy in encounter:
                     if target == enemy['name']:
@@ -159,7 +159,7 @@ def main():
             player['health'] = 0
         elif continue_game.lower() == 'y':
             budget += 1
-    print (f"Game Over\nYou survived {encounters_survived} encounters.")
+    print (f"Game Over: You survived {encounters_survived} encounters!")
 
 if __name__ == "__main__":
     main()
