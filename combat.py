@@ -98,6 +98,7 @@ def hurt_enemy(encounter, target, damage):
             enemy['health'] -= damage
             print(f"{enemy['name']} takes {damage} damage.")
             if enemy['health'] <= 0:
+                print(f"{enemy['name']} has been defeated!")
                 encounter.remove(enemy)
     return encounter
 
