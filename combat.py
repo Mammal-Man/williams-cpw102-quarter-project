@@ -2,7 +2,7 @@ import random
 
 # DICTIONARIES
 
-player = {
+base_player = {
     'actions': 2,
     'health': 20,
     'strength': 5,
@@ -11,6 +11,8 @@ player = {
     'crit_multi': 2,
     'defense_per_action': 5
 }
+
+player = base_player.copy()
 
 generic_enemies = [
     {'name': 'Slime', 'summon_cost': 1, 'health': 2, 'strength': 1,'action': ""},
@@ -33,7 +35,7 @@ def generate_encounter(budget):
 
         if new_enemy['summon_cost'] <= budget:
             enemy_type_counts[base_name] = enemy_type_counts.get(base_name, 0) + 1
-
+            new_enemy['name'] = f"{base_name} {enemy_type_counts[base_name]}"
             encounter.append(new_enemy)
             budget -= new_enemy['summon_cost']
     return encounter
@@ -43,6 +45,7 @@ def calculate_damage(strength, item_bonus=0, crit_chance = 10, crit_multi = 2):
     crit_roll = random.randrange(1, 100)
     if crit_roll <= crit_chance:
         dmg *= crit_multi
+        print("Critical hit!")
     return dmg
 
 #  PLAYER ACTIONS
@@ -51,6 +54,8 @@ def player_turn(encounter):
     total_defense = 0
     print(f"Player turn\nchoose {player['actions']} actions:")
     for i in range(player['actions']):
+        if len(encounter) == 0:
+            break
         action = decide_action()
         if action == 'defend':
             total_defense += player['defense_per_action']
@@ -116,34 +121,37 @@ def attack_player(source, player_defense):
         if damage < 0:
             damage = 0
         player['health'] -= damage
-        print(f"Player has {player['health']} health remaining.")
+    print(f"Player has {player['health']} health remaining.")
 
 def main():
     budget = 2
     encounters_survived = 0
     while player['health'] > 0:
         encounter = generate_encounter(budget)
-        print("You are Ambushed by: ", end = "")
+        print("You are ambushed by ", end = "")
         enemies_counted = 0
         for enemy in encounter:
             enemies_counted += 1
             if enemies_counted == len(encounter):
-                print(f"{enemy['name']}.")
+                if enemies_counted == 1:
+                    print(f"{enemy['name']}.")
+                else:
+                    print(f"and {enemy['name']}.")
             else:
                 print(f"{enemy['name']}", end=", ")
         while len(encounter) > 0 and player['health'] > 0:
             for enemy in encounter:
                 action = choose_enemy_action()
                 enemy['action'] = action
-                print(f"{enemy['name']} Plans to {action}")
+                print(f"{enemy['name']} plans to {action}")
             player_defense = player_turn(encounter)
             for enemy in encounter:
                 enemy_turn(encounter, enemy['action'], player_defense)
         print("You have survived the ambush!")
         encounters_survived += 1
         continue_game = input("Would you like to continue? (y/n) ")
-        if continue_game.lower() != 'n':
-            break
+        if continue_game.lower() == 'n':
+            player['health'] = 0
         elif continue_game.lower() == 'y':
             budget += 1
     print (f"Game Over\nYou survived {encounters_survived} encounters.")
