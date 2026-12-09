@@ -3,24 +3,23 @@ import random
 # DICTIONARIES
 
 base_player = {
-    'actions': 2,
-    'health': 20,
-    'strength': 5,
-    'weapon strength': 0,
-    'crit_chance': 10,
+    'actions': 1,
+    'health': 5,
+    'strength': 3,
+    'crit_chance': 5,
     'crit_multi': 2,
-    'defense_per_action': 5
+    'defense_per_action': 2
 }
 
 player = base_player.copy()
 
 generic_enemies = [
     {'name': 'Slime', 'summon_cost': 1, 'health': 2, 'strength': 1,'action': ""},
-    {'name': 'Goblin', 'summon_cost': 2, 'health': 3, 'strength': 1, 'action': ""},
-    {'name': 'Skeleton', 'summon_cost': 3, 'health': 4, 'strength': 2, 'action': ""},
-    {'name': 'Bandit', 'summon_cost': 4, 'health': 3, 'strength': 3, 'action': ""},
-    {'name': 'Orc', 'summon_cost': 5, 'health': 5, 'strength': 2, 'action': ""},
-    {'name': 'Troll', 'summon_cost': 6, 'health': 8, 'strength': 4, 'action': ""},
+    {'name': 'Goblin', 'summon_cost': 2, 'health': 3, 'strength': 2, 'action': ""},
+    {'name': 'Bandit', 'summon_cost': 3, 'health': 3, 'strength': 3, 'action': ""},
+    {'name': 'Skeleton', 'summon_cost': 4, 'health': 4, 'strength': 3, 'action': ""},
+    {'name': 'Orc', 'summon_cost': 5, 'health': 5, 'strength': 4, 'action': ""},
+    {'name': 'Troll', 'summon_cost': 6, 'health': 8, 'strength': 5, 'action': ""},
 ]
 
 # GENERIC ACTIONS
@@ -40,8 +39,8 @@ def generate_encounter(budget):
             budget -= new_enemy['summon_cost']
     return encounter
 
-def calculate_damage(strength, item_bonus=0, crit_chance = 10, crit_multi = 2):
-    dmg = random.randint(1, strength + item_bonus)
+def calculate_damage(strength, crit_chance = 10, crit_multi = 2):
+    dmg = random.randint(1, strength)
     crit_roll = random.randrange(1, 100)
     if crit_roll <= crit_chance:
         dmg *= crit_multi
@@ -63,12 +62,12 @@ def player_turn(encounter):
         elif action == 'attack':
             target = choose_target(encounter, action)
             if target:
-                damage = calculate_damage(player['strength'], player['weapon strength'], player['crit_chance'], player['crit_multi'])
+                damage = calculate_damage(player['strength'], player['crit_chance'], player['crit_multi'])
                 encounter = hurt_enemy(encounter, target, damage)
         elif action == 'inspect':
             target = choose_target(encounter, action)
-            if target == 'Player':
-                print(f"Player has {player['health']} health and can do 1-{player['strength']} damage.")
+            if target == 'Player' or target == 'Self':
+                print(f"Player has {player['health']} health\ncan do 1-{player['strength']} damage\ncan defend from {player['defense_per_action']} damage per action\n has a {player['crit_chance']}% chance to crit for {player['crit_multi']}x damage.")
             elif target:
                 for enemy in encounter:
                     if target == enemy['name']:
@@ -109,7 +108,9 @@ def hurt_enemy(encounter, target, damage):
     return encounter
 
 def level_up():
-    pass 
+    random_stat = random.choice(['health', 'strength', 'defense_per_action', 'crit_chance', 'crit_multi'])
+    player[random_stat] += 1
+    print(f"Player has leveled up! {random_stat} has increased by 1.")
 
 #  ENEMY ACTIONS
 
@@ -117,25 +118,25 @@ def choose_enemy_action():
     action = random.choice(['attack', 'idle'])
     return action
 
-def enemy_turn(encounter, action, player_defense):
+def enemy_turn(encounter, player_defense):
     for enemy in encounter:
-        if action == 'attack':
+        if enemy['action'] == 'attack':
             attack_player(enemy, player_defense)
-        elif action == 'idle':
+        elif enemy['action'] == 'idle':
             pass
 
 def attack_player(source, player_defense):
-    damage = calculate_damage(source['strength'])
+    damage = calculate_damage(source['strength'], 5, 2)
     print(f"{source['name']} attacks for {damage} damage!")
     if player_defense > 0:
         damage = source['strength'] - player_defense
         if damage < 0:
             damage = 0
-        player['health'] -= damage
+    player['health'] -= damage
     print(f"Player has {player['health']} health remaining.")
 
 def main():
-    print("Welcome to Command Line RPG!\nThis is an infinite rpg combat simulator.\nYou will be ambushed by enemies and must survive as many encounters as possible.")
+    print(f"Welcome to Command Line RPG!\nThis is an infinite rpg combat simulator.\nYou will be ambushed by enemies and must survive as many encounters as possible.\nYour starting stats are:\n{player['health']} health\n1-{player['strength']} damage\n{player['defense_per_action']} defense\n{player['crit_chance']}% chance to crit for {player['crit_multi']}x damage.")
     budget = 2
     encounters_survived = 0
     while player['health'] > 0:
@@ -157,15 +158,16 @@ def main():
                 enemy['action'] = action
                 print(f"{enemy['name']} plans to {action}")
             player_defense = player_turn(encounter)
-            for enemy in encounter:
-                enemy_turn(encounter, enemy['action'], player_defense)
-        print("You have survived the ambush!")
-        encounters_survived += 1
-        continue_game = input("Would you like to continue? (y/n) ")
-        if continue_game.lower() == 'n':
-            player['health'] = 0
-        elif continue_game.lower() == 'y':
-            budget += 1
+            enemy_turn(encounter, player_defense)
+        if player['health'] > 0:
+            print("You have survived the ambush!")
+            encounters_survived += 1
+            continue_game = input("Would you like to continue? (y/n) ")
+            if continue_game.lower() == 'n':
+                player['health'] = 0
+            elif continue_game.lower() == 'y':
+                budget += 1
+                level_up()
     print (f"Game Over: You survived {encounters_survived} encounters!")
 
 if __name__ == "__main__":
